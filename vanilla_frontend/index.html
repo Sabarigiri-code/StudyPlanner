@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StudyFlow | Premium Student Study Planner</title>
+  <meta name="description" content="StudyFlow – a premium student study planner with schedule, tasks, analytics & focus timer."/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- ============================================================
+     AUTH OVERLAY (Login / Sign Up)
+============================================================ -->
+<div class="auth-overlay" id="auth-overlay">
+  <!-- Left Branding Panel -->
+  <div class="auth-branding">
+    <div class="auth-brand-inner">
+      <div class="auth-logo">
+        <div class="logo-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <h1>StudyFlow</h1>
+      </div>
+      <h2 class="auth-tagline">Your all-in-one<br/><span>personal productivity</span><br/>companion.</h2>
+      <p class="auth-subtitle">Plan tasks, schedule sessions, track goals, focus with Pomodoro &amp; take organized notes — all in one beautiful place.</p>
+      <div class="auth-feature-list">
+        <div class="auth-feature"><i class="fa-solid fa-check-circle"></i> Smart task reminders</div>
+        <div class="auth-feature"><i class="fa-solid fa-check-circle"></i> Weekly schedule planner</div>
+        <div class="auth-feature"><i class="fa-solid fa-check-circle"></i> Focus timer &amp; analytics</div>
+        <div class="auth-feature"><i class="fa-solid fa-check-circle"></i> Color-coded notes</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Auth Form Panel -->
+  <div class="auth-form-panel">
+    <div class="auth-card glass">
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" data-tab="login">Sign In</button>
+        <button class="auth-tab" id="tab-signup" data-tab="signup">Sign Up</button>
+      </div>
+
+      <!-- Error / Success Message -->
+      <div class="auth-message hidden" id="auth-message"></div>
+
+      <!-- LOGIN FORM -->
+      <form class="auth-form" id="login-form" autocomplete="on">
+        <div class="auth-field">
+          <label for="login-email"><i class="fa-regular fa-envelope"></i> Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com" required autocomplete="email"/>
+        </div>
+        <div class="auth-field">
+          <label for="login-password"><i class="fa-solid fa-lock"></i> Password</label>
+          <div class="password-wrap">
+            <input type="password" id="login-password" placeholder="Your password" required autocomplete="current-password"/>
+            <button type="button" class="pw-toggle" data-target="login-password"><i class="fa-regular fa-eye"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-auth" id="login-submit-btn">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In
+        </button>
+        <p class="auth-switch">Don't have an account? <a href="#" id="go-signup">Sign Up</a></p>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form class="auth-form hidden" id="signup-form" autocomplete="on">
+        <div class="auth-field">
+          <label for="signup-name"><i class="fa-solid fa-user"></i> Full Name</label>
+          <input type="text" id="signup-name" placeholder="Alex Student" required autocomplete="name"/>
+        </div>
+        <div class="auth-field">
+          <label for="signup-email"><i class="fa-regular fa-envelope"></i> Email</label>
+          <input type="email" id="signup-email" placeholder="you@example.com" required autocomplete="email"/>
+        </div>
+        <div class="auth-field">
+          <label for="signup-password"><i class="fa-solid fa-lock"></i> Password</label>
+          <div class="password-wrap">
+            <input type="password" id="signup-password" placeholder="Min. 6 characters" required autocomplete="new-password"/>
+            <button type="button" class="pw-toggle" data-target="signup-password"><i class="fa-regular fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="signup-institution"><i class="fa-solid fa-school"></i> Institution (optional)</label>
+          <input type="text" id="signup-institution" placeholder="University / School"/>
+        </div>
+        <button type="submit" class="btn btn-primary btn-auth" id="signup-submit-btn">
+          <i class="fa-solid fa-user-plus"></i> Create Account
+        </button>
+        <p class="auth-switch">Already have an account? <a href="#" id="go-login">Sign In</a></p>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- /AUTH OVERLAY -->
+
+<div class="app-container" id="app-container" style="display:none">
+
+  <!-- ===== SIDEBAR ===== -->
+  <nav class="sidebar glass" id="sidebar">
+    <div class="logo">
+      <div class="logo-icon"><i class="fa-solid fa-layer-group"></i></div>
+      <h2>StudyFlow</h2>
+    </div>
+
+    <ul class="nav-links" id="nav-links">
+      <li class="active" data-page="dashboard"><i class="fa-solid fa-border-all"></i><span>Dashboard</span></li>
+      <li data-page="schedule"><i class="fa-regular fa-calendar-check"></i><span>Schedule</span></li>
+      <li data-page="tasks"><i class="fa-solid fa-list-check"></i><span>Tasks</span></li>
+      <li data-page="analytics"><i class="fa-solid fa-chart-line"></i><span>Analytics</span></li>
+      <li data-page="notes"><i class="fa-regular fa-note-sticky"></i><span>Notes</span></li>
+      <li data-page="settings"><i class="fa-solid fa-gear"></i><span>Settings</span></li>
+    </ul>
+
+    <div class="user-profile">
+      <img src="https://ui-avatars.com/api/?name=U&background=6366f1&color=fff&rounded=true" alt="User Avatar" class="avatar" id="sidebar-avatar"/>
+      <div class="user-info">
+        <h4 id="sidebar-name">Student</h4>
+        <span class="badge" id="sidebar-email"></span>
+      </div>
+    </div>
+    <button class="btn-logout" id="logout-btn" title="Sign Out"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+  </nav>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content">
+    <header class="top-header">
+      <div class="greeting">
+        <h1 id="greeting-text">Good morning 👋</h1>
+        <p class="date-text" id="current-date"></p>
+      </div>
+      <div class="header-actions">
+        <div class="search-bar glass">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" id="global-search" placeholder="Search tasks, subjects…"/>
+        </div>
+        <button class="icon-btn glass" id="notif-btn" title="Notifications"><i class="fa-regular fa-bell"></i></button>
+        <button class="icon-btn glass" id="theme-toggle" title="Toggle Dark Mode"><i class="fa-regular fa-moon"></i></button>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         PAGE: DASHBOARD
+    ============================================================ -->
+    <section class="page" id="page-dashboard">
+      <div class="dashboard-grid">
+
+        <!-- Banner -->
+        <div class="card banner-card glass-gradient">
+          <div class="banner-content">
+            <h2>Keep your momentum! 🚀</h2>
+            <p>You've cleared <strong id="completed-pct">0%</strong> of your tasks this week. Stay focused!</p>
+            <button class="btn btn-primary" onclick="switchPage('analytics')">View Analytics</button>
+          </div>
+          <div class="banner-illustration"><i class="fa-solid fa-rocket"></i></div>
+        </div>
+
+        <!-- Stat: Streak -->
+        <div class="card stat-card glass">
+          <div class="stat-header">
+            <span class="stat-title">Study Streak</span>
+            <div class="icon-box purple"><i class="fa-solid fa-fire"></i></div>
+          </div>
+          <h3 class="stat-value" id="dash-streak">0 Days</h3>
+          <div class="stat-footer"><span class="trend up"><i class="fa-solid fa-arrow-trend-up"></i> Logged daily</span></div>
+        </div>
+
+        <!-- Stat: Focus Time -->
+        <div class="card stat-card glass">
+          <div class="stat-header">
+            <span class="stat-title">Focus Sessions</span>
+            <div class="icon-box blue"><i class="fa-solid fa-stopwatch"></i></div>
+          </div>
+          <h3 class="stat-value" id="dash-sessions">0</h3>
+          <div class="stat-footer"><span class="trend up"><i class="fa-solid fa-arrow-trend-up"></i> Since today</span></div>
+        </div>
+
+        <!-- Stat: Pending Tasks -->
+        <div class="card stat-card glass">
+          <div class="stat-header">
+            <span class="stat-title">Pending Tasks</span>
+            <div class="icon-box orange"><i class="fa-solid fa-list-check"></i></div>
+          </div>
+          <h3 class="stat-value" id="dash-pending">0</h3>
+          <div class="stat-footer"><span class="trend neutral">Due today</span></div>
+        </div>
+
+        <!-- Widgets Row -->
+        <div class="widgets-container">
+
+          <!-- Tasks Widget -->
+          <div class="card widget tasks-widget glass">
+            <div class="widget-header">
+              <h3>Today's Tasks</h3>
+              <button class="icon-btn" id="open-task-form" title="Add Task"><i class="fa-solid fa-plus"></i></button>
+            </div>
+            <div class="task-form hidden" id="task-form">
+              <input type="text" id="task-input" placeholder="What needs your focus?"/>
+              <div class="task-form-row">
+                <select id="task-subject">
+                  <option value="General">General</option>
+                  <option value="Math">Math</option>
+                  <option value="Science">Science</option>
+                  <option value="History">History</option>
+                  <option value="English">English</option>
+                  <option value="CS">CS</option>
+                </select>
+                <select id="task-priority">
+                  <option value="high">🔴 High</option>
+                  <option value="medium" selected>🟡 Medium</option>
+                  <option value="low">🔵 Low</option>
+                </select>
+                <button class="btn btn-primary" id="add-task-btn">Add</button>
+              </div>
+            </div>
+            <ul class="task-list" id="dash-task-list"></ul>
+          </div>
+
+          <!-- Pomodoro Timer -->
+          <div class="card widget timer-widget glass">
+            <div class="widget-header">
+              <h3>Quantum Focus</h3>
+              <span class="sessions-badge" id="session-count-badge">0 sessions</span>
+            </div>
+            <div class="timer-circle-container">
+              <svg class="progress-ring" viewBox="0 0 200 200">
+                <circle class="progress-ring__bg" r="90" cx="100" cy="100"/>
+                <circle class="progress-ring__circle" r="90" cx="100" cy="100" id="timer-progress"/>
+              </svg>
+              <div class="timer-display">
+                <h2 id="time-display">25:00</h2>
+                <span class="timer-mode-label" id="current-mode-label">POMODORO</span>
+              </div>
+            </div>
+            <div class="timer-controls">
+              <button class="btn btn-primary icon-left" id="start-pause-btn">
+                <i class="fa-solid fa-play" id="play-icon"></i>
+                <span id="start-btn-text">Start</span>
+              </button>
+              <button class="icon-btn lg-icon" id="reset-btn" title="Reset"><i class="fa-solid fa-rotate-left"></i></button>
+            </div>
+            <div class="timer-modes">
+              <button class="mode-btn active" data-mode="pomodoro" data-min="25">Focus</button>
+              <button class="mode-btn" data-mode="short-break" data-min="5">Short Break</button>
+              <button class="mode-btn" data-mode="long-break" data-min="15">Long Break</button>
+            </div>
+          </div>
+        </div><!-- /widgets-container -->
+      </div><!-- /dashboard-grid -->
+    </section>
+
+    <!-- ============================================================
+         PAGE: SCHEDULE (Weekly Planner)
+    ============================================================ -->
+    <section class="page hidden" id="page-schedule">
+      <div class="page-header-row">
+        <h2 class="page-title"><i class="fa-regular fa-calendar-check"></i> Weekly Schedule</h2>
+        <button class="btn btn-primary" id="open-session-modal"><i class="fa-solid fa-plus"></i> Add Session</button>
+      </div>
+
+      <div class="card glass schedule-wrapper">
+        <div class="week-nav">
+          <button class="icon-btn" id="prev-week"><i class="fa-solid fa-chevron-left"></i></button>
+          <h3 id="week-label">This Week</h3>
+          <button class="icon-btn" id="next-week"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+        <div class="weekly-grid" id="weekly-grid">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- Add Session Modal -->
+      <div class="modal-overlay hidden" id="session-modal">
+        <div class="modal glass">
+          <div class="modal-header">
+            <h3>Add Study Session</h3>
+            <button class="icon-btn" id="close-session-modal"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="modal-body">
+            <label>Subject</label>
+            <input type="text" id="session-subject" placeholder="e.g. Physics Ch.4"/>
+            <label>Day</label>
+            <select id="session-day">
+              <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+              <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+            </select>
+            <label>Time</label>
+            <input type="time" id="session-time" value="09:00"/>
+            <label>Duration (minutes)</label>
+            <input type="number" id="session-duration" value="60" min="15" max="480"/>
+            <label>Color</label>
+            <div class="color-picker" id="session-color-picker">
+              <span class="color-dot selected" data-color="#6366f1" style="background:#6366f1"></span>
+              <span class="color-dot" data-color="#10b981" style="background:#10b981"></span>
+              <span class="color-dot" data-color="#f59e0b" style="background:#f59e0b"></span>
+              <span class="color-dot" data-color="#ef4444" style="background:#ef4444"></span>
+              <span class="color-dot" data-color="#3b82f6" style="background:#3b82f6"></span>
+              <span class="color-dot" data-color="#a855f7" style="background:#a855f7"></span>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline" id="cancel-session">Cancel</button>
+            <button class="btn btn-primary" id="save-session">Save Session</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE: TASKS (Full Task Manager)
+    ============================================================ -->
+    <section class="page hidden" id="page-tasks">
+      <div class="page-header-row">
+        <h2 class="page-title"><i class="fa-solid fa-list-check"></i> Task Manager</h2>
+        <button class="btn btn-primary" id="open-full-task-form"><i class="fa-solid fa-plus"></i> New Task</button>
+      </div>
+
+      <!-- Notification Permission Banner -->
+      <div class="notif-banner glass hidden" id="notif-banner">
+        <span><i class="fa-regular fa-bell"></i> Enable browser notifications to get task &amp; session reminders.</span>
+        <button class="btn btn-primary btn-sm" id="enable-notif-btn">Enable Notifications</button>
+        <button class="notif-dismiss" id="dismiss-notif-banner"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar glass card">
+        <div class="filter-tabs" id="task-filter-tabs">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="active">Active</button>
+          <button class="filter-btn" data-filter="completed">Completed</button>
+        </div>
+        <div class="filter-right">
+          <select id="filter-subject" class="filter-select">
+            <option value="all">All Subjects</option>
+            <option value="Math">Math</option>
+            <option value="Science">Science</option>
+            <option value="History">History</option>
+            <option value="English">English</option>
+            <option value="CS">CS</option>
+            <option value="General">General</option>
+          </select>
+          <select id="filter-priority" class="filter-select">
+            <option value="all">All Priorities</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Full task add form -->
+      <div class="card glass full-task-form hidden" id="full-task-form">
+        <h4>Create New Task</h4>
+        <div class="form-grid">
+          <input type="text" id="full-task-input" placeholder="Task description…" class="full-width"/>
+          <select id="full-task-subject">
+            <option value="General">General</option>
+            <option value="Math">Math</option>
+            <option value="Science">Science</option>
+            <option value="History">History</option>
+            <option value="English">English</option>
+            <option value="CS">CS</option>
+          </select>
+          <select id="full-task-priority">
+            <option value="high">🔴 High</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="low">🔵 Low</option>
+          </select>
+          <input type="date" id="full-task-due" title="Due date"/>
+          <input type="time" id="full-task-time" title="Start time (for reminder)"/>
+          <select id="full-task-reminder" title="Remind me before starting">
+            <option value="0">🔔 No reminder</option>
+            <option value="5">🔔 5 min before</option>
+            <option value="10">🔔 10 min before</option>
+          </select>
+          <div class="form-actions full-width">
+            <span class="reminder-hint"><i class="fa-solid fa-circle-info"></i> Set a date + time to get a browser notification reminder.</span>
+            <button class="btn btn-outline" id="cancel-full-task">Cancel</button>
+            <button class="btn btn-primary" id="add-full-task-btn">Add Task</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Task List -->
+      <div class="card glass">
+        <ul class="task-list full-task-list" id="full-task-list"></ul>
+        <p class="empty-state hidden" id="tasks-empty">No tasks match your filters. Add one! ✨</p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE: ANALYTICS
+    ============================================================ -->
+    <section class="page hidden" id="page-analytics">
+      <div class="page-header-row">
+        <h2 class="page-title"><i class="fa-solid fa-chart-line"></i> Analytics</h2>
+      </div>
+
+      <div class="analytics-grid">
+        <!-- Summary Cards -->
+        <div class="card glass stat-card">
+          <div class="stat-header">
+            <span class="stat-title">Total Tasks Added</span>
+            <div class="icon-box purple"><i class="fa-solid fa-layer-group"></i></div>
+          </div>
+          <h3 class="stat-value" id="an-total">0</h3>
+        </div>
+        <div class="card glass stat-card">
+          <div class="stat-header">
+            <span class="stat-title">Completed</span>
+            <div class="icon-box blue"><i class="fa-solid fa-circle-check"></i></div>
+          </div>
+          <h3 class="stat-value" id="an-done">0</h3>
+        </div>
+        <div class="card glass stat-card">
+          <div class="stat-header">
+            <span class="stat-title">Focus Sessions</span>
+            <div class="icon-box orange"><i class="fa-solid fa-stopwatch"></i></div>
+          </div>
+          <h3 class="stat-value" id="an-sessions">0</h3>
+        </div>
+
+        <!-- Completion Ring -->
+        <div class="card glass analytics-ring-card">
+          <h3 class="card-subtitle">Completion Rate</h3>
+          <div class="donut-wrapper">
+            <svg class="donut-chart" viewBox="0 0 200 200">
+              <circle class="donut-bg" r="80" cx="100" cy="100"/>
+              <circle class="donut-fill" r="80" cx="100" cy="100" id="donut-fill-circle"/>
+            </svg>
+            <div class="donut-label">
+              <span id="donut-pct">0%</span>
+              <small>completed</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Bar Chart -->
+        <div class="card glass bar-chart-card">
+          <h3 class="card-subtitle">Tasks Completed — Last 7 Days</h3>
+          <div class="bar-chart" id="bar-chart">
+            <!-- Bars injected by JS -->
+          </div>
+        </div>
+
+        <!-- Subject Breakdown -->
+        <div class="card glass subject-breakdown-card">
+          <h3 class="card-subtitle">Tasks by Subject</h3>
+          <div class="breakdown-list" id="subject-breakdown"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE: SETTINGS
+    ============================================================ -->
+    <section class="page hidden" id="page-settings">
+      <div class="page-header-row">
+        <h2 class="page-title"><i class="fa-solid fa-gear"></i> Settings</h2>
+        <button class="btn btn-primary" id="save-settings-btn">Save Changes</button>
+      </div>
+
+      <div class="settings-grid">
+        <!-- Profile -->
+        <div class="card glass settings-card">
+          <h3 class="settings-section-title"><i class="fa-solid fa-user"></i> Your Profile</h3>
+          <div class="profile-form">
+            <div class="avatar-upload">
+              <img src="https://ui-avatars.com/api/?name=Alex+S&background=6366f1&color=fff&rounded=true" alt="Avatar" class="avatar-lg" id="preview-avatar"/>
+              <label class="btn btn-outline" for="avatar-file-input">Change Avatar</label>
+              <input type="file" id="avatar-file-input" accept="image/*" style="display:none"/>
+            </div>
+            <div class="form-fields">
+              <label>Display Name</label>
+              <input type="text" id="settings-name" placeholder="Your name" value="Alex Student"/>
+              <label>Email</label>
+              <input type="email" id="settings-email" placeholder="alex@example.com"/>
+              <label>Institution</label>
+              <input type="text" id="settings-institution" placeholder="University / School"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appearance -->
+        <div class="card glass settings-card">
+          <h3 class="settings-section-title"><i class="fa-solid fa-palette"></i> Appearance</h3>
+          <div class="settings-item">
+            <div>
+              <strong>Dark Mode</strong>
+              <p class="muted-text">Switch between light and dark interface.</p>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="dark-mode-toggle"/>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="settings-item">
+            <div>
+              <strong>Accent Color</strong>
+              <p class="muted-text">Personalize your primary accent color.</p>
+            </div>
+            <div class="color-picker" id="accent-color-picker">
+              <span class="color-dot selected" data-accent="#6366f1" style="background:#6366f1"></span>
+              <span class="color-dot" data-accent="#10b981" style="background:#10b981"></span>
+              <span class="color-dot" data-accent="#f59e0b" style="background:#f59e0b"></span>
+              <span class="color-dot" data-accent="#ef4444" style="background:#ef4444"></span>
+              <span class="color-dot" data-accent="#3b82f6" style="background:#3b82f6"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pomodoro Settings -->
+        <div class="card glass settings-card">
+          <h3 class="settings-section-title"><i class="fa-solid fa-stopwatch"></i> Timer Preferences</h3>
+          <div class="settings-item">
+            <div><strong>Pomodoro Duration</strong><p class="muted-text">Minutes per focus session.</p></div>
+            <input type="number" class="settings-number" id="pomo-duration" value="25" min="5" max="90"/>
+          </div>
+          <div class="settings-item">
+            <div><strong>Short Break</strong><p class="muted-text">Minutes for short break.</p></div>
+            <input type="number" class="settings-number" id="short-break-duration" value="5" min="1" max="30"/>
+          </div>
+          <div class="settings-item">
+            <div><strong>Long Break</strong><p class="muted-text">Minutes for long break.</p></div>
+            <input type="number" class="settings-number" id="long-break-duration" value="15" min="5" max="60"/>
+          </div>
+          <div class="settings-item">
+            <div><strong>Sound Alerts</strong><p class="muted-text">Play sound on session end.</p></div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="sound-toggle" checked/>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Data Management -->
+        <div class="card glass settings-card">
+          <h3 class="settings-section-title"><i class="fa-solid fa-database"></i> Data Management</h3>
+          <div class="settings-item">
+            <div><strong>Export Tasks</strong><p class="muted-text">Download your tasks as JSON.</p></div>
+            <button class="btn btn-outline" id="export-btn"><i class="fa-solid fa-download"></i> Export</button>
+          </div>
+          <div class="settings-item danger-zone">
+            <div><strong>Clear All Data</strong><p class="muted-text danger-text">Permanently remove all tasks and sessions.</p></div>
+            <button class="btn btn-danger" id="clear-data-btn"><i class="fa-solid fa-trash"></i> Clear All</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PAGE: NOTES
+    ============================================================ -->
+    <section class="page hidden" id="page-notes">
+      <div class="page-header-row">
+        <h2 class="page-title"><i class="fa-regular fa-note-sticky"></i> My Notes</h2>
+        <div class="notes-header-actions">
+          <div class="notes-search-bar glass">
+            <i class="fa-solid fa-search"></i>
+            <input type="text" id="notes-search" placeholder="Search notes…"/>
+          </div>
+          <button class="btn btn-primary" id="open-note-editor"><i class="fa-solid fa-plus"></i> New Note</button>
+        </div>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="notes-filter-row">
+        <button class="note-cat-btn active" data-cat="all">📋 All</button>
+        <button class="note-cat-btn" data-cat="Personal">🙋 Personal</button>
+        <button class="note-cat-btn" data-cat="Study">📚 Study</button>
+        <button class="note-cat-btn" data-cat="Work">💼 Work</button>
+        <button class="note-cat-btn" data-cat="Ideas">💡 Ideas</button>
+        <button class="note-cat-btn" data-cat="Health">❤️ Health</button>
+        <button class="note-cat-btn" data-cat="Finance">💰 Finance</button>
+      </div>
+
+      <!-- Note Editor Panel (hidden by default) -->
+      <div class="card glass note-editor hidden" id="note-editor">
+        <div class="note-editor-header">
+          <input type="text" id="note-title-input" placeholder="Note title…" class="note-title-field"/>
+          <div class="note-editor-controls">
+            <select id="note-category-select" class="note-cat-select">
+              <option value="Personal">🙋 Personal</option>
+              <option value="Study">📚 Study</option>
+              <option value="Work">💼 Work</option>
+              <option value="Ideas">💡 Ideas</option>
+              <option value="Health">❤️ Health</option>
+              <option value="Finance">💰 Finance</option>
+            </select>
+            <div class="note-color-picker" id="note-color-picker">
+              <span class="note-color-dot selected" data-ncolor="#f8fafc" style="background:#f8fafc;border:2px solid #cbd5e1" title="White"></span>
+              <span class="note-color-dot" data-ncolor="#fef9c3" style="background:#fef9c3" title="Yellow"></span>
+              <span class="note-color-dot" data-ncolor="#dcfce7" style="background:#dcfce7" title="Green"></span>
+              <span class="note-color-dot" data-ncolor="#ede9fe" style="background:#ede9fe" title="Purple"></span>
+              <span class="note-color-dot" data-ncolor="#fce7f3" style="background:#fce7f3" title="Pink"></span>
+              <span class="note-color-dot" data-ncolor="#dbeafe" style="background:#dbeafe" title="Blue"></span>
+            </div>
+            <button class="btn btn-outline" id="cancel-note">Cancel</button>
+            <button class="btn btn-primary" id="save-note-btn">Save Note</button>
+          </div>
+        </div>
+        <textarea id="note-content-input" placeholder="Write your note here… Use this space freely for ideas, plans, reminders, or anything on your mind." rows="7"></textarea>
+      </div>
+
+      <!-- Notes Grid -->
+      <div class="notes-grid" id="notes-grid">
+        <!-- Injected by JS -->
+      </div>
+      <p class="empty-state hidden" id="notes-empty">No notes yet. Click "+ New Note" to get started! 📝</p>
+    </section>
+
+  </main>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+@echo off
+echo Starting Student Study Planner...
+
+echo Starting Backend Server...
+start cmd /k "cd backend && npm run dev"
+
+echo Starting Frontend Server...
+start cmd /k "cd frontend && npm run dev"
+
