@@ -89,21 +89,21 @@ const Login = ({ onLogin, onBackToLanding, onDemoLaunch }) => {
             </div>
             <div>
               <h1 className="text-2xl font-black tracking-tight text-slate-900 leading-none">StudyFlow</h1>
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-600">Academic OS</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-indigo-600">Daily Task OS</span>
             </div>
           </div>
 
           <h2 className="text-2xl lg:text-3xl font-black text-slate-900 tracking-tight mb-3">
-            Your calm command center for every semester.
+            Your calm command center for work, life, and learning.
           </h2>
           <p className="text-slate-600 font-medium text-sm leading-relaxed mb-8">
-            Track exams, prioritize assignments with the Eisenhower Matrix, manage your weekly timetable, and run deep focus sprints with real persistence.
+            Track daily tasks, receive real-time alarms on incomplete deadlines, organize your calendar, and run deep focus sprints with real persistence.
           </p>
 
           <div className="flex flex-col gap-3">
-            <Feature text="Smart Calendar, Exam Countdown & Weekly Timetable" />
-            <Feature text="Pomodoro Focus Studio with Web Audio Soundscapes" />
-            <Feature text="Instant Local Cache + MongoDB Task Sync" />
+            <Feature text="Built-in Overdue Task Alarms & OS Notifications" />
+            <Feature text="Smart Calendar, Priority Matrix & Kanban Board" />
+            <Feature text="Pomodoro Focus Studio + MongoDB Account Sync" />
           </div>
         </div>
 
@@ -111,10 +111,10 @@ const Login = ({ onLogin, onBackToLanding, onDemoLaunch }) => {
         <div className="w-full md:w-1/2 p-10 lg:p-14 flex flex-col justify-center bg-white">
           <div className="mb-7">
             <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-1.5 text-slate-900">
-              {isRegistering ? 'Create your study profile' : 'Welcome back'}
+              {isRegistering ? 'Create your free account' : 'Welcome back'}
             </h2>
             <p className="text-sm text-slate-500 font-medium">
-              {isRegistering ? 'Set up your personal academic workspace.' : 'Sign in to access your tasks, timetable, and focus timer.'}
+              {isRegistering ? 'Set up your personal daily task & alarm workspace.' : 'Sign in to access your tasks, alarms, calendar, and focus timer.'}
             </p>
           </div>
 
@@ -135,7 +135,7 @@ const Login = ({ onLogin, onBackToLanding, onDemoLaunch }) => {
               <InputField
                 icon={<User size={18} />}
                 type="text"
-                placeholder="Full Name (e.g., Sabari)"
+                placeholder="Full Name (e.g., Alex Morgan)"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               />
@@ -144,7 +144,7 @@ const Login = ({ onLogin, onBackToLanding, onDemoLaunch }) => {
             <InputField
               icon={<Mail size={18} />}
               type="email"
-              placeholder="Student Email (e.g., sabari@university.edu)"
+              placeholder="Email Address (e.g., alex@example.com)"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             />

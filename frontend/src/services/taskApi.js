@@ -1,5 +1,6 @@
-const API_BASE = '/api/tasks';
-const AUTH_BASE = '/api/auth';
+const API_ROOT = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const API_BASE = `${API_ROOT}/api/tasks`;
+const AUTH_BASE = `${API_ROOT}/api/auth`;
 
 export const isMongoId = (id) => typeof id === 'string' && /^[a-f0-9]{24}$/i.test(id);
 
@@ -36,7 +37,7 @@ export const normalizeTask = (task) => ({
 
 export const checkApiHealth = async () => {
   try {
-    const res = await fetchWithTimeout('/api/health', {}, 2000);
+    const res = await fetchWithTimeout(`${API_ROOT}/api/health`, {}, 2000);
     if (!res.ok) return { online: false, database: 'disconnected' };
     const data = await res.json();
     return { online: true, database: data.database || 'connected' };

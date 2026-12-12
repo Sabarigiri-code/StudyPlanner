@@ -2,12 +2,23 @@ import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspens
 import { BrowserRouter as Router, Routes, Route, NavLink, Navigate, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Calendar as CalendarIcon, ListChecks, Settings,
-  Sparkles, Maximize2, Bell as BellIcon, Search, Activity,
-  Target, Grid, Zap, Book, Sun, Moon, Home, LogOut, CheckCircle2, Compass
+  Sparkles, Maximize2, Bell as BellIcon, BellRing, Search, Activity,
+  Target, Grid, Zap, Book, Sun, Moon, Home, LogOut, CheckCircle2, Compass, Clock, Volume2
 } from 'lucide-react';
 import Welcome from './pages/Welcome';
 import QuantumTimer from './components/QuantumTimer';
 import DemoTour, { DEMO_TOUR_STEPS } from './components/DemoTour';
+import AlarmModal from './components/AlarmModal';
+import {
+  startAlarmRingtone,
+  stopAlarmRingtone,
+  getOverdueIncompleteTasks,
+  formatOverdueAgo,
+  sendBrowserNotification,
+  requestBrowserNotificationPermission,
+  getNotificationPermissionStatus,
+  resolveTaskDueMs
+} from './utils/alarmEngine';
 import {
   INITIAL_TASKS, INITIAL_EXAMS, INITIAL_CLASSES, INITIAL_ACTIVITIES,
   INITIAL_SETTINGS, safeJSONParse, offsetDate,
@@ -102,8 +113,14 @@ const AppContent = () => {
   const [mode, setMode] = useState('normal');
   const [focusTaskOverride, setFocusTaskOverride] = useState(null);
   const [demoTourStep, setDemoTourStep] = useState(null);
+  const [alarmState, setAlarmState] = useState(null);
+  const [isRinging, setIsRinging] = useState(false);
+  const [alarmTick, setAlarmTick] = useState(0);
+  const [notifPermission, setNotifPermission] = useState(() => getNotificationPermissionStatus());
   const [toasts, setToasts] = useState([]);
   const [apiConnected, setApiConnected] = useState(false);
+  const triggeredAlarmsRef = useRef(new Set());
+  const dailyAlarmDateRef = useRef('');
 
   const showToast = useCallback((msg) => {
     const id = Date.now() + Math.random();
@@ -126,6 +143,131 @@ const AppContent = () => {
   useEffect(() => { localStorage.setItem('sf_exams', JSON.stringify(exams)); }, [exams]);
   useEffect(() => { localStorage.setItem('sf_classes', JSON.stringify(classes)); }, [classes]);
   useEffect(() => { localStorage.setItem('sf_activities', JSON.stringify(activities)); }, [activities]);
+
+  const overdueTasks = useMemo(() => {
+    void alarmTick;
+    return getOverdueIncompleteTasks(tasks);
+  }, [tasks, alarmTick]);
+
+  const dismissAlarm = useCallback(() => {
+    stopAlarmRingtone();
+    setIsRinging(false);
+    setAlarmState(null);
+  }, []);
+
+  const toggleAlarmMute = useCallback(() => {
+    setIsRinging((prev) => {
+      if (prev) {
+        stopAlarmRingtone();
+        return false;
+      }
+      startAlarmRingtone();
+      return true;
+    });
+  }, []);
+
+  const fireAlarmAlert = useCallback(({ overdueList, reason, notifTitle, notifBody }) => {
+    if (settings?.alarmSound !== false) {
+      startAlarmRingtone();
+      setIsRinging(true);
+    } else {
+      setIsRinging(false);
+    }
+    setAlarmState({ tasks: overdueList, reason });
+
+    if (settings?.browserNotifications !== false) {
+      sendBrowserNotification({
+        title: notifTitle,
+        body: notifBody,
+        tag: `sf-alarm-${overdueList[0]?.id || 'daily'}`,
+      });
+    }
+    showToast(`⏰ ${notifTitle}`);
+  }, [settings?.alarmSound, settings?.browserNotifications, showToast]);
+
+  // Real-time watchdog: check every 4s for incomplete tasks whose deadline passed
+  useEffect(() => {
+    if (!isAuthenticated) {
+      stopAlarmRingtone();
+      return;
+    }
+
+    const checkAlarms = () => {
+      const nowMs = Date.now();
+      setAlarmTick((t) => (t + 1) % 1000000);
+
+      const overdue = getOverdueIncompleteTasks(tasks, nowMs);
+      const newlyOverdue = overdue.filter((task) => {
+        const key = `${task.id}:${resolveTaskDueMs(task)}`;
+        return !triggeredAlarmsRef.current.has(key);
+      });
+
+      if (newlyOverdue.length > 0) {
+        newlyOverdue.forEach((task) => {
+          triggeredAlarmsRef.current.add(`${task.id}:${resolveTaskDueMs(task)}`);
+        });
+        const first = newlyOverdue[0];
+        fireAlarmAlert({
+          overdueList: overdue,
+          reason: `Missed scheduled time for "${first.title}"`,
+          notifTitle: `Incomplete Task Alarm: ${first.title}`,
+          notifBody: `${first.subject || 'Task'} was scheduled for ${first.dueTime || first.date}. Mark complete or snooze.`,
+        });
+        return;
+      }
+
+      if (settings?.dailyCheckInEnabled && /^\d{2}:\d{2}$/.test(settings?.dailyCheckInTime || '')) {
+        const todayStr = offsetDate(0);
+        const nowHm = `${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}`;
+        if (dailyAlarmDateRef.current !== todayStr && nowHm >= settings.dailyCheckInTime) {
+          const incompleteDue = tasks.filter((t) => !t.completed && (!t.date || t.date <= todayStr));
+          dailyAlarmDateRef.current = todayStr;
+          if (incompleteDue.length > 0) {
+            fireAlarmAlert({
+              overdueList: incompleteDue,
+              reason: `Daily Check-In (${settings.dailyCheckInTime}): unfinished work remaining`,
+              notifTitle: `${incompleteDue.length} Unfinished Task(s) Today`,
+              notifBody: `Review your incomplete tasks in StudyFlow or snooze to tomorrow.`,
+            });
+          }
+        }
+      }
+    };
+
+    checkAlarms();
+    const id = setInterval(checkAlarms, 4000);
+    return () => {
+      clearInterval(id);
+    };
+  }, [isAuthenticated, tasks, settings?.dailyCheckInEnabled, settings?.dailyCheckInTime, fireAlarmAlert]);
+
+  useEffect(() => () => stopAlarmRingtone(), []);
+
+  const handleEnableBrowserNotifications = useCallback(async () => {
+    const perm = await requestBrowserNotificationPermission();
+    setNotifPermission(perm);
+    if (perm === 'granted') {
+      sendBrowserNotification({
+        title: 'Task Alarms Enabled',
+        body: 'You will receive real-time alerts whenever a scheduled task is incomplete.',
+        tag: 'sf-notif-enabled',
+      });
+      showToast('Browser & OS alarm notifications enabled!');
+    } else if (perm === 'denied') {
+      showToast('Notifications blocked in browser settings');
+    }
+  }, [showToast]);
+
+  const handleTestAlarm = useCallback(() => {
+    const sampleList = overdueTasks.length > 0 ? overdueTasks : tasks.filter((t) => !t.completed).slice(0, 2);
+    const first = sampleList[0];
+    fireAlarmAlert({
+      overdueList: sampleList,
+      reason: 'Alarm & notification test',
+      notifTitle: first ? `Alarm Test: ${first.title}` : 'StudyFlow Task Alarm Test',
+      notifBody: first ? `${first.subject || 'Daily Task'} reminder active` : 'Overdue tasks will alert you like this.',
+    });
+  }, [overdueTasks, tasks, fireAlarmAlert]);
 
   // Non-blocking backend health & task sync on sign in
   useEffect(() => {
@@ -243,12 +385,54 @@ const AppContent = () => {
         nextCompleted = !t.completed;
         if (nextCompleted) {
           setXp((x) => x + 20);
-          showToast('Mission completed! +20 XP');
+          showToast('Task completed! +20 XP');
         }
         return { ...t, completed: nextCompleted, status: nextCompleted ? 'done' : 'queued' };
       })
     );
+    if (nextCompleted) {
+      setAlarmState((prev) => {
+        if (!prev) return null;
+        const remaining = prev.tasks.filter((t) => t.id !== id);
+        if (remaining.length === 0) {
+          stopAlarmRingtone();
+          setIsRinging(false);
+          return null;
+        }
+        return { ...prev, tasks: remaining };
+      });
+    }
     await updateTaskInApi(id, { completed: nextCompleted, status: nextCompleted ? 'done' : 'queued' });
+  }, [showToast]);
+
+  const handleSnoozeTask = useCallback(async (id, minutes = 15) => {
+    const nextDue = new Date(Date.now() + minutes * 60000);
+    const nextDate = `${nextDue.getFullYear()}-${String(nextDue.getMonth() + 1).padStart(2, '0')}-${String(nextDue.getDate()).padStart(2, '0')}`;
+    const nextTime = `${String(nextDue.getHours()).padStart(2, '0')}:${String(nextDue.getMinutes()).padStart(2, '0')}`;
+    const nextIso = nextDue.toISOString();
+
+    for (const key of Array.from(triggeredAlarmsRef.current)) {
+      if (key.startsWith(`${id}:`)) triggeredAlarmsRef.current.delete(key);
+    }
+
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === id ? { ...t, date: nextDate, dueTime: nextTime, dueAt: nextIso } : t
+      )
+    );
+    setAlarmState((prev) => {
+      if (!prev) return null;
+      const remaining = prev.tasks.filter((t) => t.id !== id);
+      if (remaining.length === 0) {
+        stopAlarmRingtone();
+        setIsRinging(false);
+        return null;
+      }
+      return { ...prev, tasks: remaining };
+    });
+
+    await updateTaskInApi(id, { date: nextDate, dueTime: nextTime, dueAt: nextIso });
+    showToast(`Snoozed alarm for ${minutes} min (until ${nextTime})`);
   }, [showToast]);
 
   const handleUpdatePriority = useCallback(async (id, priority) => {
@@ -306,18 +490,28 @@ const AppContent = () => {
       };
 
     return (
-      <Suspense fallback={<PageLoader />}>
-        <FocusMode
-          exit={() => {
-            setMode('normal');
-            setFocusTaskOverride(null);
-          }}
-          topTask={topTaskObj}
-          settings={settings}
-          onComplete={handleFocusComplete}
-          showToast={showToast}
+      <>
+        <Suspense fallback={<PageLoader />}>
+          <FocusMode
+            exit={() => {
+              setMode('normal');
+              setFocusTaskOverride(null);
+            }}
+            topTask={topTaskObj}
+            settings={settings}
+            onComplete={handleFocusComplete}
+            showToast={showToast}
+          />
+        </Suspense>
+        <AlarmModal
+          alarmState={alarmState}
+          isRinging={isRinging}
+          onToggleMute={toggleAlarmMute}
+          onCompleteTask={handleToggleTask}
+          onSnoozeTask={handleSnoozeTask}
+          onDismiss={dismissAlarm}
         />
-      </Suspense>
+      </>
     );
   }
 
@@ -396,6 +590,20 @@ const AppContent = () => {
               onFocusComplete={handleFocusComplete}
               onResetAll={handleResetAll}
               onLoadDemoData={handleLoadDemoData}
+              overdueTasks={overdueTasks}
+              alarmState={alarmState}
+              isRinging={isRinging}
+              notifPermission={notifPermission}
+              onEnableNotifications={handleEnableBrowserNotifications}
+              onTestAlarm={handleTestAlarm}
+              onSnoozeTask={handleSnoozeTask}
+              onToggleAlarmMute={toggleAlarmMute}
+              onDismissAlarm={dismissAlarm}
+              onStartFocusTask={(taskObj) => {
+                dismissAlarm();
+                setFocusTaskOverride(taskObj);
+                setMode('focus');
+              }}
               demoTourStep={demoTourStep}
               onStartDemoTour={() => handleDemoStepChange(0)}
               onDemoStepChange={handleDemoStepChange}
@@ -414,6 +622,8 @@ const WorkspaceShell = ({
   onToggleTheme, onOpenLanding, onOpenFocus, onLogout,
   onAddTask, onToggleTask, onUpdatePriority, onMoveTaskStatus, onDeleteTask,
   onFocusComplete, onResetAll, onLoadDemoData,
+  overdueTasks = [], alarmState, isRinging, notifPermission,
+  onEnableNotifications, onTestAlarm, onSnoozeTask, onToggleAlarmMute, onDismissAlarm, onStartFocusTask,
   demoTourStep, onStartDemoTour, onDemoStepChange, onCloseDemoTour
 }) => {
   const navigate = useNavigate();
@@ -461,9 +671,19 @@ const WorkspaceShell = ({
     [activities, todayStr]
   );
 
-  // Real notifications derived from exams and high-priority pending tasks
+  // Real notifications derived from overdue task alarms, upcoming exams, and high-priority tasks
   const notifications = useMemo(() => {
     const list = [];
+    overdueTasks.forEach((t) => {
+      list.push({
+        id: `ov-${t.id}-${t.dueAt || t.dueTime || t.date}`,
+        taskId: t.id,
+        isOverdue: true,
+        title: `Overdue: ${t.title}`,
+        sub: `${t.subject || 'Task'} • ${formatOverdueAgo(t)}`,
+        path: '/tasks',
+      });
+    });
     exams.forEach((ex) => {
       const diff = Math.ceil((new Date(ex.date) - new Date(todayStr)) / 86400000);
       if (diff >= 0 && diff <= 7) {
@@ -476,7 +696,7 @@ const WorkspaceShell = ({
       }
     });
     tasks
-      .filter((t) => !t.completed && t.priority === 'High')
+      .filter((t) => !t.completed && t.priority === 'High' && !overdueTasks.some((o) => o.id === t.id))
       .slice(0, 3)
       .forEach((t) => {
         list.push({
@@ -486,8 +706,8 @@ const WorkspaceShell = ({
           path: '/tasks',
         });
       });
-    return list.filter((item) => !dismissedNotifs.includes(item.id));
-  }, [exams, tasks, todayStr, dismissedNotifs]);
+    return list.filter((item) => item.isOverdue || !dismissedNotifs.includes(item.id));
+  }, [overdueTasks, exams, tasks, todayStr, dismissedNotifs]);
 
   const handleMarkAllRead = () => {
     setDismissedNotifs((prev) => Array.from(new Set([...prev, ...notifications.map((n) => n.id)])));
@@ -531,7 +751,7 @@ const WorkspaceShell = ({
         <div className="bg-slate-50 p-3.5 rounded-2xl mb-5 border border-slate-100">
           <div className="flex justify-between items-end mb-2">
             <span className="text-[10px] font-black text-indigo-600 uppercase tracking-widest">
-              Level {level} Scholar
+              Level {level} Progress
             </span>
             <span className="text-[10px] text-slate-500 font-bold">{xp} XP</span>
           </div>
@@ -560,21 +780,38 @@ const WorkspaceShell = ({
         </nav>
 
         <div className="pt-4 mt-auto border-t border-slate-100 flex flex-col gap-3">
-          <div className="bg-indigo-50/70 border border-indigo-100 p-3.5 rounded-2xl text-left">
-            <p className="text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-1">
-              Semester Pulse • {streak}d Streak
+          <div className={`p-3.5 rounded-2xl text-left border ${overdueTasks.length > 0 ? 'bg-rose-50/70 border-rose-200' : 'bg-indigo-50/70 border-indigo-100'}`}>
+            <p className={`text-[10px] font-black uppercase tracking-wider mb-1 ${overdueTasks.length > 0 ? 'text-rose-600' : 'text-indigo-600'}`}>
+              Daily Pulse • {streak}d Streak
             </p>
-            <p className="text-xs font-bold text-slate-800 truncate">
-              {nearestExam ? `${nearestExam.title}` : 'All exams up to date'}
-            </p>
-            {nearestExam && (
-              <button
-                type="button"
-                onClick={() => navigate('/exams')}
-                className="text-[11px] font-bold text-indigo-600 hover:underline mt-1"
-              >
-                Due {nearestExam.date} →
-              </button>
+            {overdueTasks.length > 0 ? (
+              <>
+                <p className="text-xs font-bold text-slate-800 truncate">
+                  {overdueTasks.length} overdue alarm{overdueTasks.length > 1 ? 's' : ''}: {overdueTasks[0].title}
+                </p>
+                <button
+                  type="button"
+                  onClick={onTestAlarm}
+                  className="text-[11px] font-bold text-rose-600 hover:underline mt-1"
+                >
+                  Open Alarm Alert →
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-xs font-bold text-slate-800 truncate">
+                  {nearestExam ? `${nearestExam.title}` : 'All tasks on schedule'}
+                </p>
+                {nearestExam && (
+                  <button
+                    type="button"
+                    onClick={() => navigate('/exams')}
+                    className="text-[11px] font-bold text-indigo-600 hover:underline mt-1"
+                  >
+                    Due {nearestExam.date} →
+                  </button>
+                )}
+              </>
             )}
           </div>
 
@@ -618,7 +855,7 @@ const WorkspaceShell = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search tasks, exams, classes..."
+                placeholder="Search daily tasks, exams, schedule..."
                 className="w-full h-full px-3 bg-transparent outline-none text-xs sm:text-sm font-medium text-slate-800"
               />
             </div>
@@ -671,10 +908,14 @@ const WorkspaceShell = ({
               <button
                 type="button"
                 onClick={() => setShowNotifs((s) => !s)}
-                className="w-9 h-9 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 hover:text-indigo-600 transition-colors relative"
-                aria-label="Notifications"
+                className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors relative ${
+                  overdueTasks.length > 0
+                    ? 'bg-rose-50 border-rose-200 text-rose-600'
+                    : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-indigo-600'
+                }`}
+                aria-label="Alarms and Notifications"
               >
-                <BellIcon size={16} />
+                {overdueTasks.length > 0 ? <BellRing size={16} className="animate-pulse" /> : <BellIcon size={16} />}
                 {notifications.length > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">
                     {notifications.length}
@@ -683,37 +924,91 @@ const WorkspaceShell = ({
               </button>
 
               {showNotifs && (
-                <div className="absolute right-0 top-11 w-72 sm:w-80 card p-3 shadow-xl z-50">
-                  <div className="flex items-center justify-between px-2 pb-2 mb-2 border-b border-slate-100">
-                    <span className="text-xs font-black uppercase tracking-wider text-slate-700">Reminders</span>
-                    {notifications.length > 0 && (
+                <div className="absolute right-0 top-11 w-80 sm:w-96 card p-3.5 shadow-xl z-50">
+                  <div className="flex items-center justify-between gap-2 px-1 pb-2.5 mb-2 border-b border-slate-100">
+                    <span className="text-xs font-black uppercase tracking-wider text-slate-700">
+                      Alarms &amp; Notifications
+                    </span>
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={handleMarkAllRead}
-                        className="text-[11px] font-bold text-indigo-600 hover:underline"
+                        onClick={() => {
+                          setShowNotifs(false);
+                          onTestAlarm();
+                        }}
+                        className="text-[11px] font-bold text-rose-600 hover:underline inline-flex items-center gap-1"
                       >
-                        Mark read
+                        <Volume2 size={12} /> Test Alarm
                       </button>
-                    )}
-                  </div>
-                  {notifications.length === 0 ? (
-                    <p className="text-xs text-slate-400 p-3 text-center">You are all caught up!</p>
-                  ) : (
-                    <div className="space-y-1.5">
-                      {notifications.map((n) => (
+                      {notifications.some((n) => !n.isOverdue) && (
                         <button
-                          key={n.id}
                           type="button"
-                          onClick={() => {
-                            setDismissedNotifs((prev) => Array.from(new Set([...prev, n.id])));
-                            navigate(n.path);
-                            setShowNotifs(false);
-                          }}
-                          className="w-full text-left p-2.5 rounded-xl hover:bg-slate-50 transition-colors"
+                          onClick={handleMarkAllRead}
+                          className="text-[11px] font-bold text-indigo-600 hover:underline"
                         >
-                          <p className="text-xs font-bold text-slate-800">{n.title}</p>
-                          <p className="text-[11px] text-slate-500">{n.sub}</p>
+                          Clear
                         </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {notifPermission !== 'granted' && notifPermission !== 'unsupported' && (
+                    <button
+                      type="button"
+                      onClick={onEnableNotifications}
+                      className="w-full mb-2.5 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition-colors flex items-center justify-between"
+                    >
+                      <span>Enable Browser / OS Notifications</span>
+                      <BellRing size={14} />
+                    </button>
+                  )}
+
+                  {notifications.length === 0 ? (
+                    <p className="text-xs text-slate-400 p-3 text-center">No overdue alarms or alerts right now.</p>
+                  ) : (
+                    <div className="space-y-2 max-h-72 overflow-y-auto">
+                      {notifications.map((n) => (
+                        <div
+                          key={n.id}
+                          className={`p-2.5 rounded-xl border transition-colors ${
+                            n.isOverdue ? 'bg-rose-50/70 border-rose-200' : 'hover:bg-slate-50 border-transparent'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!n.isOverdue) {
+                                setDismissedNotifs((prev) => Array.from(new Set([...prev, n.id])));
+                              }
+                              navigate(n.path);
+                              setShowNotifs(false);
+                            }}
+                            className="w-full text-left"
+                          >
+                            <p className={`text-xs font-bold ${n.isOverdue ? 'text-rose-700' : 'text-slate-800'}`}>
+                              {n.title}
+                            </p>
+                            <p className="text-[11px] text-slate-500">{n.sub}</p>
+                          </button>
+                          {n.isOverdue && n.taskId && (
+                            <div className="flex items-center gap-2 mt-2 pt-1.5 border-t border-rose-100">
+                              <button
+                                type="button"
+                                onClick={() => onToggleTask(n.taskId)}
+                                className="text-[11px] font-bold text-emerald-600 hover:underline inline-flex items-center gap-1"
+                              >
+                                <CheckCircle2 size={12} /> Mark Done
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onSnoozeTask(n.taskId, 15)}
+                                className="text-[11px] font-bold text-indigo-600 hover:underline inline-flex items-center gap-1"
+                              >
+                                <Clock size={12} /> Snooze 15m
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       ))}
                     </div>
                   )}
@@ -744,9 +1039,14 @@ const WorkspaceShell = ({
                   <Dashboard
                     xp={xp}
                     tasks={tasks}
+                    overdueTasks={overdueTasks}
                     onAddTask={onAddTask}
                     onToggleTask={onToggleTask}
                     onDeleteTask={onDeleteTask}
+                    onSnoozeTask={onSnoozeTask}
+                    onTestAlarm={onTestAlarm}
+                    notifPermission={notifPermission}
+                    onEnableNotifications={onEnableNotifications}
                     showToast={showToast}
                     user={settings}
                     exams={exams}
@@ -792,10 +1092,12 @@ const WorkspaceShell = ({
                 element={
                   <MyTasks
                     tasks={tasks}
+                    overdueTasks={overdueTasks}
                     onAddTask={onAddTask}
                     onToggleTask={onToggleTask}
                     onDeleteTask={onDeleteTask}
                     onUpdatePriority={onUpdatePriority}
+                    onSnoozeTask={onSnoozeTask}
                   />
                 }
               />
@@ -815,6 +1117,9 @@ const WorkspaceShell = ({
                     onUpdateSettings={setSettings}
                     onResetAll={onResetAll}
                     onLoadDemoData={onLoadDemoData}
+                    notifPermission={notifPermission}
+                    onEnableNotifications={onEnableNotifications}
+                    onTestAlarm={onTestAlarm}
                   />
                 }
               />
@@ -834,7 +1139,7 @@ const WorkspaceShell = ({
 
         <div className="mt-5 p-5 bg-slate-50 rounded-2xl border border-slate-100 text-center">
           <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-600 mb-2">
-            Scholar Experience
+            Total Progress
           </h4>
           <p className="text-2xl font-black text-slate-900">
             {xp} <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">XP</span>
@@ -877,6 +1182,17 @@ const WorkspaceShell = ({
         onStepChange={onDemoStepChange}
         onClose={onCloseDemoTour}
         onOpenFocus={onOpenFocus}
+      />
+
+      {/* Real-Time Incomplete Task Alarm Overlay */}
+      <AlarmModal
+        alarmState={alarmState}
+        isRinging={isRinging}
+        onToggleMute={onToggleAlarmMute}
+        onCompleteTask={onToggleTask}
+        onSnoozeTask={onSnoozeTask}
+        onStartFocusTask={onStartFocusTask}
+        onDismiss={onDismissAlarm}
       />
     </div>
   );

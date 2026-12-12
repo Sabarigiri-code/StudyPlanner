@@ -1,51 +1,52 @@
+
 import React, { useState, useEffect } from 'react';
 import {
   Sparkles, ArrowRight, Target, Brain, Award, Layout,
   CheckCircle2, Circle, Play, Pause, RotateCcw, Calendar,
   Clock, Flame, BookOpen, ShieldCheck, BarChart3,
-  Sun, Moon, Zap, Volume2, Layers, ChevronRight, Compass
+  Sun, Moon, Zap, Volume2, Layers, ChevronRight, Compass, BellRing
 } from 'lucide-react';
 import { offsetDate } from '../data/studyDefaults';
 import { DEMO_TOUR_STEPS } from '../components/DemoTour';
 
 const HERO_DEMO_TASKS = [
-  { id: 'h1', title: 'Graph Traversal Lab (BFS/DFS)', subject: 'Computer Science', color: '#8B5CF6', done: true },
-  { id: 'h2', title: 'Physics II: Gauss Law Review', subject: 'Physics', color: '#10B981', done: false },
-  { id: 'h3', title: 'Calculus III Problem Set #4', subject: 'Maths', color: '#3B82F6', done: false },
+  { id: 'h1', title: 'Prepare Weekly Team Sprint Update', subject: 'Work', color: '#4F46E5', done: true },
+  { id: 'h2', title: 'Pay Electricity & Internet Bills', subject: 'Finance', color: '#F59E0B', done: false },
+  { id: 'h3', title: '30-Min Evening Cardio & Mobility', subject: 'Health', color: '#10B981', done: false },
 ];
 
 const TRACK_TEMPLATES = {
+  daily: {
+    label: 'Work & Daily Life',
+    badge: 'Career, Bills & Errands',
+    summary: 'Built for everyday professionals and households juggling work deliverables, bills, and errands.',
+    tasks: [
+      { id: 'tpl-d1', title: 'Finalize Q4 Client Proposal Deck', subject: 'Work', priority: 'High', status: 'motion', type: 'Daily Goal', date: offsetDate(0), dueTime: '17:00', completed: false },
+      { id: 'tpl-d2', title: 'Renew Health Insurance Policy', subject: 'Finance', priority: 'High', status: 'queued', type: 'Deadline', date: offsetDate(1), dueTime: '11:00', completed: false },
+      { id: 'tpl-d3', title: 'Restock Weekly Groceries & Pantry', subject: 'Errands', priority: 'Medium', status: 'queued', type: 'Personal', date: offsetDate(2), completed: false },
+      { id: 'tpl-d4', title: 'Clear Priority Work Inbox Zero', subject: 'Work', priority: 'Medium', status: 'done', type: 'Daily Goal', date: offsetDate(0), completed: true },
+    ],
+  },
+  habits: {
+    label: 'Habits & Wellness',
+    badge: 'Fitness, Reading & Routines',
+    summary: 'Stay consistent with workouts, hydration, mindfulness, and personal growth routines.',
+    tasks: [
+      { id: 'tpl-w1', title: '45-Min Strength Training Session', subject: 'Health', priority: 'High', status: 'motion', type: 'Habit', date: offsetDate(0), dueTime: '18:30', completed: false },
+      { id: 'tpl-w2', title: 'Read 20 Pages Before Bed', subject: 'Personal', priority: 'Medium', status: 'queued', type: 'Habit', date: offsetDate(0), dueTime: '21:30', completed: false },
+      { id: 'tpl-w3', title: 'Review Weekly Savings & Expenses', subject: 'Finance', priority: 'Medium', status: 'queued', type: 'Planning', date: offsetDate(3), completed: false },
+      { id: 'tpl-w4', title: 'Morning 15-Min Walk & Stretch', subject: 'Health', priority: 'Low', status: 'done', type: 'Habit', date: offsetDate(0), completed: true },
+    ],
+  },
   stem: {
-    label: 'Engineering & CS',
-    badge: '4 Courses • Lab Intensive',
-    summary: 'Balanced around coding labs, math problem sets, and midterm formula sprints.',
+    label: 'Students & Exams',
+    badge: 'Courses, Labs & Midterms',
+    summary: 'Structured for students tracking assignments, weekly lectures, and exam syllabus chapters.',
     tasks: [
       { id: 'tpl-s1', title: 'Implement Dijkstra Shortest Path in C++', subject: 'Computer Science', priority: 'High', status: 'motion', type: 'Assignment', date: offsetDate(1), completed: false },
       { id: 'tpl-s2', title: 'Electromagnetism Ch. 1–4 Problem Drill', subject: 'Physics', priority: 'High', status: 'queued', type: 'Exam', date: offsetDate(3), completed: false },
       { id: 'tpl-s3', title: 'Normalize Relational Schema to BCNF', subject: 'DBMS', priority: 'Medium', status: 'queued', type: 'Revision', date: offsetDate(2), completed: false },
       { id: 'tpl-s4', title: 'Vector Calculus Surface Integrals Set', subject: 'Maths', priority: 'Medium', status: 'done', type: 'Assignment', date: offsetDate(0), completed: true },
-    ],
-  },
-  premed: {
-    label: 'Pre-Med & Sciences',
-    badge: 'High Recall • Spaced Review',
-    summary: 'Structured for heavy conceptual recall, lab reports, and regular quiz check-ins.',
-    tasks: [
-      { id: 'tpl-p1', title: 'Organic Chemistry Reaction Mechanisms Deck', subject: 'Chemistry', priority: 'High', status: 'motion', type: 'Exam', date: offsetDate(2), completed: false },
-      { id: 'tpl-p2', title: 'Thermodynamics Lab Error Analysis Report', subject: 'Physics', priority: 'High', status: 'queued', type: 'Assignment', date: offsetDate(1), completed: false },
-      { id: 'tpl-p3', title: 'Biostatistics Hypothesis Testing Practice', subject: 'Maths', priority: 'Medium', status: 'queued', type: 'Revision', date: offsetDate(4), completed: false },
-      { id: 'tpl-p4', title: 'Ethics in Clinical Research Reading Notes', subject: 'English', priority: 'Low', status: 'done', type: 'Revision', date: offsetDate(0), completed: true },
-    ],
-  },
-  honors: {
-    label: 'Humanities & Writing',
-    badge: 'Seminar & Thesis Focus',
-    summary: 'Designed for deep reading blocks, seminar outlines, and long-form essay milestones.',
-    tasks: [
-      { id: 'tpl-h1', title: 'Modern History Primary Source Synthesis', subject: 'History', priority: 'High', status: 'motion', type: 'Assignment', date: offsetDate(2), completed: false },
-      { id: 'tpl-h2', title: 'Comparative Literature Thesis Annotated Bib', subject: 'English', priority: 'High', status: 'queued', type: 'Assignment', date: offsetDate(3), completed: false },
-      { id: 'tpl-h3', title: 'Quantitative Methods Seminar Prep', subject: 'Maths', priority: 'Medium', status: 'queued', type: 'Revision', date: offsetDate(5), completed: false },
-      { id: 'tpl-h4', title: 'Archive Citation Formatting Check', subject: 'General', priority: 'Low', status: 'done', type: 'Revision', date: offsetDate(0), completed: true },
     ],
   },
 };
@@ -55,7 +56,7 @@ const Welcome = ({ onComplete, onDemoLaunch, isAuthenticated = false, theme = 'l
   const [demoTasks, setDemoTasks] = useState(HERO_DEMO_TASKS);
   const [miniSeconds, setMiniSeconds] = useState(25 * 60);
   const [miniRunning, setMiniRunning] = useState(false);
-  const [activeTrack, setActiveTrack] = useState('stem');
+  const [activeTrack, setActiveTrack] = useState('daily');
   const [guideStepIdx, setGuideStepIdx] = useState(0);
 
   useEffect(() => {
@@ -92,7 +93,7 @@ const Welcome = ({ onComplete, onDemoLaunch, isAuthenticated = false, theme = 'l
             </div>
             <div>
               <span className="font-extrabold text-lg tracking-tight text-slate-900 block leading-none">StudyFlow</span>
-              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600">Academic OS</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600">Daily Task OS</span>
             </div>
           </a>
 
@@ -146,15 +147,15 @@ const Welcome = ({ onComplete, onDemoLaunch, isAuthenticated = false, theme = 'l
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 leading-[1.06] tracking-tight">
-              Plan smarter. <br />
+              Plan daily. <br />
               Focus deeper. <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600">
-                Own every semester.
+                Never miss a task.
               </span>
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl font-medium">
-              StudyFlow brings your weekly timetable, exam countdowns, Eisenhower task matrix, and distraction-free Pomodoro studio into one fast academic workspace—no bloated tabs or sluggish pages.
+              Built for anyone worldwide—organize work, personal errands, finances, health habits, or classes in one fast workspace with real-time alarms whenever scheduled tasks stay incomplete.
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
@@ -178,16 +179,16 @@ const Welcome = ({ onComplete, onDemoLaunch, isAuthenticated = false, theme = 'l
 
             <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200/70 max-w-lg">
               <div>
-                <p className="text-xl font-black text-slate-900">8 Modules</p>
-                <p className="text-xs font-medium text-slate-500">From Exams to Focus</p>
+                <p className="text-xl font-black text-slate-900">For Everyone</p>
+                <p className="text-xs font-medium text-slate-500">Work, Life &amp; Study</p>
               </div>
               <div>
-                <p className="text-xl font-black text-slate-900">&lt; 50ms</p>
-                <p className="text-xs font-medium text-slate-500">Instant Optimistic UI</p>
+                <p className="text-xl font-black text-slate-900">Smart Alarms</p>
+                <p className="text-xs font-medium text-slate-500">Alerts If Incomplete</p>
               </div>
               <div>
-                <p className="text-xl font-black text-slate-900">100% Real</p>
-                <p className="text-xs font-medium text-slate-500">MongoDB + Local Sync</p>
+                <p className="text-xl font-black text-slate-900">100% Synced</p>
+                <p className="text-xs font-medium text-slate-500">MongoDB + Local Cache</p>
               </div>
             </div>
           </div>
@@ -420,35 +421,35 @@ const Welcome = ({ onComplete, onDemoLaunch, isAuthenticated = false, theme = 'l
               </div>
             </div>
 
-            {/* Exam Center */}
+            {/* Incomplete Work Alarm Card */}
             <div className="card p-7 flex flex-col justify-between gap-4">
               <div>
-                <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
-                  <Brain size={22} />
+                <div className="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+                  <BellRing size={22} />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-1.5">Exam Radar &amp; Syllabus</h3>
+                <h3 className="text-lg font-bold text-slate-900 mb-1.5">Incomplete Task Alarms</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Track days remaining to midterms and check off syllabus chapters to measure real exam readiness.
+                  Automatic repeating alarm sound, OS notifications, and 5/15-minute snooze prompts whenever a scheduled task stays unfinished.
                 </p>
               </div>
-              <div className="text-xs font-bold text-emerald-600 inline-flex items-center gap-1.5">
-                <ShieldCheck size={15} /> Smart priority hints on Dashboard
+              <div className="text-xs font-bold text-rose-600 inline-flex items-center gap-1.5">
+                <ShieldCheck size={15} /> Works offline &amp; online in real time
               </div>
             </div>
 
-            {/* Calendar & Timetable */}
+            {/* Calendar & Schedule */}
             <div className="card p-7 flex flex-col justify-between gap-4">
               <div>
                 <div className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
                   <Calendar size={22} />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-1.5">Timetable &amp; Smart Calendar</h3>
+                <h3 className="text-lg font-bold text-slate-900 mb-1.5">Unified Schedule &amp; Calendar</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Map recurring weekly lectures alongside monthly deadlines and exams on one interactive calendar.
+                  Map recurring weekly commitments, workouts, or classes alongside monthly deadlines and exams on one calendar.
                 </p>
               </div>
               <div className="text-xs font-bold text-blue-600 inline-flex items-center gap-1.5">
-                <Clock size={15} /> Weekly + Monthly unified view
+                <Clock size={15} /> Quick-add tasks with alarm times
               </div>
             </div>
 
@@ -460,11 +461,11 @@ const Welcome = ({ onComplete, onDemoLaunch, isAuthenticated = false, theme = 'l
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 mb-1.5">Activity Ledger &amp; Streak Analytics</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  Log real study minutes by subject, monitor daily streaks, and measure weekly momentum.
+                  Log focused hours across work, health, finance, and study, monitor daily streaks, and measure weekly momentum.
                 </p>
               </div>
               <div className="text-xs font-bold text-amber-600 inline-flex items-center gap-1.5">
-                <Flame size={15} /> Daily streak &amp; subject hour tracking
+                <Flame size={15} /> Daily streak &amp; category tracking
               </div>
             </div>
           </div>
@@ -475,7 +476,7 @@ const Welcome = ({ onComplete, onDemoLaunch, isAuthenticated = false, theme = 'l
           <div className="text-center max-w-2xl mx-auto">
             <span className="badge badge-green mb-3">How to Use StudyFlow</span>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mb-3">
-              From syllabus chaos to calm daily execution
+              From daily chaos to calm, on-time execution
             </h2>
             <p className="text-sm sm:text-base text-slate-600 font-medium">
               Click through any module below to see how StudyFlow works—or launch the live interactive demo session to try every screen hands-on.
@@ -490,17 +491,15 @@ const Welcome = ({ onComplete, onDemoLaunch, isAuthenticated = false, theme = 'l
                   key={s.id}
                   type="button"
                   onClick={() => setGuideStepIdx(idx)}
-                  className={`w-full text-left px-4 py-3 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
-                    guideStepIdx === idx
+                  className={`w-full text-left px-4 py-3 rounded-2xl border transition-all flex items-center justify-between gap-3 ${guideStepIdx === idx
                       ? 'border-indigo-600 bg-indigo-50/80 ring-2 ring-indigo-500/15'
                       : 'border-slate-100 bg-slate-50/60 hover:border-slate-300'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className={`w-6 h-6 rounded-full text-[11px] font-black flex items-center justify-center shrink-0 ${
-                        guideStepIdx === idx ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border border-slate-200'
-                      }`}
+                      className={`w-6 h-6 rounded-full text-[11px] font-black flex items-center justify-center shrink-0 ${guideStepIdx === idx ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 border border-slate-200'
+                        }`}
                     >
                       {idx + 1}
                     </span>
@@ -566,20 +565,20 @@ const Welcome = ({ onComplete, onDemoLaunch, isAuthenticated = false, theme = 'l
             {[
               {
                 step: '01',
-                title: 'Map Your Semester',
-                desc: 'Add weekly classes, exam dates, and syllabus topics in seconds—or pick a starter template below.',
+                title: 'Add Tasks & Alarm Times',
+                desc: 'Capture daily work, bills, habits, or coursework with priority, date, and an optional alarm time.',
                 icon: <BookOpen size={20} className="text-indigo-600" />,
               },
               {
                 step: '02',
-                title: 'Prioritize & Sprint',
-                desc: 'Let StudyFlow surface your highest-urgency tasks and launch 25-minute deep focus sessions with one click.',
+                title: 'Stay Alert & Focus Deep',
+                desc: 'Get real-time alarms if work is incomplete, or launch 25-minute deep focus sprints with ambient sound.',
                 icon: <Layers size={20} className="text-violet-600" />,
               },
               {
                 step: '03',
-                title: 'Measure Real Mastery',
-                desc: 'Earn XP per completed sprint, review weekly study hours by subject, and build a consistent study streak across your semester.',
+                title: 'Track Real Progress',
+                desc: 'Earn XP per completed task, review weekly hours by category, and maintain a daily streak.',
                 icon: <Award size={20} className="text-emerald-600" />,
               },
             ].map((item) => (
@@ -604,7 +603,7 @@ const Welcome = ({ onComplete, onDemoLaunch, isAuthenticated = false, theme = 'l
               <div>
                 <span className="badge badge-purple mb-2">Starter Templates</span>
                 <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                  Start pre-loaded for your study track
+                  Start pre-loaded for your daily workflow
                 </h2>
               </div>
               <div className="view-toggle flex-wrap">
@@ -657,7 +656,7 @@ const Welcome = ({ onComplete, onDemoLaunch, isAuthenticated = false, theme = 'l
         <section className="mt-20 rounded-[2rem] bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 p-8 sm:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl shadow-indigo-500/20">
           <div className="space-y-2 text-center md:text-left">
             <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              Ready for a calmer, faster study routine?
+              Ready for a calmer, more reliable daily routine?
             </h2>
             <p className="text-indigo-100 text-sm sm:text-base font-medium max-w-xl">
               Jump straight into a populated workspace in one click or create your personal profile in seconds.
@@ -688,7 +687,7 @@ const Welcome = ({ onComplete, onDemoLaunch, isAuthenticated = false, theme = 'l
           <div className="flex items-center gap-2">
             <Sparkles size={14} className="text-indigo-600" />
             <span className="font-bold text-slate-700">StudyFlow</span>
-            <span>• Student Academic Planner &amp; Focus Studio</span>
+            <span>• Daily Task, Alarm &amp; Focus Studio</span>
           </div>
           <div className="flex items-center gap-5">
             <a href="#preview" className="hover:text-indigo-600">Preview</a>

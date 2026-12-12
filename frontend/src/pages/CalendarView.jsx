@@ -18,6 +18,7 @@ const CalendarView = ({
   });
   const [selectedDate, setSelectedDate] = useState(todayStr);
   const [quickTitle, setQuickTitle] = useState('');
+  const [quickDueTime, setQuickDueTime] = useState('');
   const [quickSubject, setQuickSubject] = useState(SUBJECTS[0].id);
 
   const year = viewDate.getFullYear();
@@ -69,14 +70,18 @@ const CalendarView = ({
   const handleQuickAdd = (e) => {
     e.preventDefault();
     if (!quickTitle.trim() || !onAddTask) return;
+    const dueAt = selectedDate && quickDueTime ? new Date(`${selectedDate}T${quickDueTime}:00`).toISOString() : null;
     onAddTask({
       title: quickTitle.trim(),
       subject: quickSubject,
       priority: 'Medium',
       date: selectedDate,
+      dueTime: quickDueTime,
+      dueAt,
       completed: false,
     });
     setQuickTitle('');
+    setQuickDueTime('');
   };
 
   return (
@@ -213,15 +218,24 @@ const CalendarView = ({
                 <Plus size={16} />
               </button>
             </div>
-            <select
-              value={quickSubject}
-              onChange={(e) => setQuickSubject(e.target.value)}
-              className="input-dark text-xs py-1.5"
-            >
-              {SUBJECTS.map((s) => (
-                <option key={s.id} value={s.id}>{s.id}</option>
-              ))}
-            </select>
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={quickSubject}
+                onChange={(e) => setQuickSubject(e.target.value)}
+                className="input-dark text-xs py-1.5"
+              >
+                {SUBJECTS.map((s) => (
+                  <option key={s.id} value={s.id}>{s.icon} {s.id}</option>
+                ))}
+              </select>
+              <input
+                type="time"
+                value={quickDueTime}
+                onChange={(e) => setQuickDueTime(e.target.value)}
+                title="Optional alarm time"
+                className="input-dark text-xs py-1.5"
+              />
+            </div>
           </form>
 
           {/* Exams on date */}

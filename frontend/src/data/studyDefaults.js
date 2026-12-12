@@ -1,15 +1,39 @@
 export const SUBJECTS = [
-  { id: 'Maths', color: '#3B82F6', icon: '➗' },
-  { id: 'Physics', color: '#10B981', icon: '⚛️' },
+  { id: 'Work', color: '#4F46E5', icon: '💼' },
+  { id: 'Personal', color: '#EC4899', icon: '🏠' },
+  { id: 'Health', color: '#10B981', icon: '💪' },
+  { id: 'Finance', color: '#F59E0B', icon: '💳' },
+  { id: 'Errands', color: '#06B6D4', icon: '🛒' },
+  { id: 'Projects', color: '#8B5CF6', icon: '🚀' },
+  { id: 'Study', color: '#3B82F6', icon: '📘' },
+  { id: 'Computer Science', color: '#7C3AED', icon: '💻' },
+  { id: 'Maths', color: '#2563EB', icon: '➗' },
+  { id: 'Physics', color: '#059669', icon: '⚛️' },
   { id: 'DBMS', color: '#6366F1', icon: '🗄️' },
-  { id: 'Computer Science', color: '#8B5CF6', icon: '💻' },
-  { id: 'English', color: '#EC4899', icon: '📚' },
-  { id: 'Chemistry', color: '#F59E0B', icon: '🧪' },
-  { id: 'History', color: '#06B6D4', icon: '🏛️' },
+  { id: 'English', color: '#DB2777', icon: '📚' },
+  { id: 'Chemistry', color: '#D97706', icon: '🧪' },
+  { id: 'History', color: '#0891B2', icon: '🏛️' },
   { id: 'General', color: '#64748B', icon: '📌' },
 ];
 
+export const CATEGORIES = SUBJECTS;
+
 const SUBJECT_ALIASES = {
+  work: 'Work',
+  office: 'Work',
+  career: 'Work',
+  personal: 'Personal',
+  home: 'Personal',
+  life: 'Personal',
+  health: 'Health',
+  fitness: 'Health',
+  wellness: 'Health',
+  finance: 'Finance',
+  bills: 'Finance',
+  errands: 'Errands',
+  shopping: 'Errands',
+  projects: 'Projects',
+  study: 'Study',
   math: 'Maths',
   maths: 'Maths',
   mathematics: 'Maths',
@@ -63,38 +87,41 @@ export const safeJSONParse = (key, fallback, validator) => {
 export const INITIAL_TASKS = [
   {
     id: 'demo-task-1',
-    title: 'Complete Graph Traversal Lab (BFS & DFS)',
-    subject: 'Computer Science',
+    title: 'Prepare Weekly Project Status Update',
+    subject: 'Work',
     priority: 'High',
     status: 'motion',
-    type: 'Assignment',
-    date: offsetDate(1),
+    type: 'Daily Goal',
+    date: offsetDate(0),
+    dueTime: '18:00',
     completed: false,
   },
   {
     id: 'demo-task-2',
-    title: 'Physics Midterm Ch. 1–4 Formula Review',
-    subject: 'Physics',
+    title: 'Pay Monthly Electricity & Internet Bills',
+    subject: 'Finance',
     priority: 'High',
     status: 'queued',
-    type: 'Exam',
-    date: offsetDate(3),
+    type: 'Deadline',
+    date: offsetDate(1),
+    dueTime: '11:00',
     completed: false,
   },
   {
     id: 'demo-task-3',
-    title: 'Calculus III Vector Fields Problem Set #4',
-    subject: 'Maths',
+    title: '30-Min Evening Cardio & Stretching',
+    subject: 'Health',
     priority: 'Medium',
     status: 'queued',
-    type: 'Assignment',
-    date: offsetDate(2),
+    type: 'Habit',
+    date: offsetDate(0),
+    dueTime: '19:30',
     completed: false,
   },
   {
     id: 'demo-task-4',
-    title: 'Normalize BCNF Schema for Hospital DB',
-    subject: 'DBMS',
+    title: 'Complete Graph Traversal Lab (BFS & DFS)',
+    subject: 'Computer Science',
     priority: 'Medium',
     status: 'done',
     type: 'Revision',
@@ -103,12 +130,12 @@ export const INITIAL_TASKS = [
   },
   {
     id: 'demo-task-5',
-    title: 'Draft Comparative Essay Outline',
-    subject: 'English',
+    title: 'Weekly Groceries & Household Supplies',
+    subject: 'Errands',
     priority: 'Low',
     status: 'queued',
-    type: 'Revision',
-    date: offsetDate(5),
+    type: 'Personal',
+    date: offsetDate(2),
     completed: false,
   },
 ];
@@ -158,29 +185,32 @@ export const INITIAL_EXAMS = [
 
 export const INITIAL_CLASSES = [
   { id: 'cls-1', name: 'Data Structures & Algorithms', code: 'CS204', subject: 'Computer Science', day: 'Mon', startTime: '09:00', endTime: '10:30', room: 'CS-101', instructor: 'Dr. Nair' },
-  { id: 'cls-2', name: 'Multivariable Calculus', code: 'MA201', subject: 'Maths', day: 'Mon', startTime: '11:00', endTime: '12:30', room: 'M-210', instructor: 'Prof. Rao' },
+  { id: 'cls-2', name: 'Product Standup & Planning', code: 'WORK', subject: 'Work', day: 'Mon', startTime: '11:00', endTime: '12:00', room: 'Zoom / Desk', instructor: 'Team Lead' },
   { id: 'cls-3', name: 'Database Systems', code: 'CS302', subject: 'DBMS', day: 'Tue', startTime: '10:00', endTime: '11:30', room: 'CS-204', instructor: 'Dr. Mehta' },
-  { id: 'cls-4', name: 'Electromagnetism Lab', code: 'PH208', subject: 'Physics', day: 'Wed', startTime: '14:00', endTime: '16:00', room: 'Lab-3B', instructor: 'Dr. Kapoor' },
-  { id: 'cls-5', name: 'Data Structures & Algorithms', code: 'CS204', subject: 'Computer Science', day: 'Thu', startTime: '09:00', endTime: '10:30', room: 'CS-101', instructor: 'Dr. Nair' },
-  { id: 'cls-6', name: 'Academic Writing & Seminar', code: 'EN105', subject: 'English', day: 'Fri', startTime: '11:30', endTime: '13:00', room: 'H-112', instructor: 'Prof. Lin' },
+  { id: 'cls-4', name: 'Strength & Cardio Workout', code: 'FIT', subject: 'Health', day: 'Wed', startTime: '18:00', endTime: '19:00', room: 'Gym / Park', instructor: 'Personal' },
+  { id: 'cls-5', name: 'Weekly Finance Review', code: 'FIN', subject: 'Finance', day: 'Fri', startTime: '17:00', endTime: '17:45', room: 'Home Desk', instructor: 'Self' },
 ];
 
 export const INITIAL_ACTIVITIES = [
-  { id: 'act-1', date: offsetDate(-6), subject: 'Maths', minutes: 75, type: 'Focus Sprint', note: 'Partial derivatives practice' },
-  { id: 'act-2', date: offsetDate(-5), subject: 'Computer Science', minutes: 90, type: 'Lab Session', note: 'Implemented adjacency lists' },
-  { id: 'act-3', date: offsetDate(-4), subject: 'Physics', minutes: 50, type: 'Focus Sprint', note: 'Gauss law problem set' },
-  { id: 'act-4', date: offsetDate(-3), subject: 'DBMS', minutes: 60, type: 'Revision', note: 'SQL query optimization' },
-  { id: 'act-5', date: offsetDate(-2), subject: 'Maths', minutes: 80, type: 'Focus Sprint', note: 'Line integrals review' },
-  { id: 'act-6', date: offsetDate(-1), subject: 'Physics', minutes: 65, type: 'Exam Prep', note: 'Solved past midterm paper' },
-  { id: 'act-7', date: offsetDate(0), subject: 'DBMS', minutes: 45, type: 'Task Completed', note: 'Completed BCNF schema' },
+  { id: 'act-1', date: offsetDate(-6), subject: 'Work', minutes: 75, type: 'Focus Sprint', note: 'Quarterly roadmap outline' },
+  { id: 'act-2', date: offsetDate(-5), subject: 'Computer Science', minutes: 90, type: 'Deep Work', note: 'Implemented adjacency lists' },
+  { id: 'act-3', date: offsetDate(-4), subject: 'Health', minutes: 45, type: 'Workout', note: 'Evening run & mobility' },
+  { id: 'act-4', date: offsetDate(-3), subject: 'Study', minutes: 60, type: 'Learning', note: 'SQL query optimization' },
+  { id: 'act-5', date: offsetDate(-2), subject: 'Finance', minutes: 35, type: 'Planning', note: 'Monthly budget reconciliation' },
+  { id: 'act-6', date: offsetDate(-1), subject: 'Work', minutes: 65, type: 'Focus Sprint', note: 'Client deliverables check' },
+  { id: 'act-7', date: offsetDate(0), subject: 'Personal', minutes: 45, type: 'Task Completed', note: 'Organized weekly schedule' },
 ];
 
 export const INITIAL_SETTINGS = {
-  name: 'Sabari',
+  name: 'Alex',
   pomodoro: 25,
   shortBreak: 5,
   longBreak: 15,
   sounds: true,
+  alarmSound: true,
+  browserNotifications: true,
+  dailyCheckInEnabled: false,
+  dailyCheckInTime: '20:00',
   theme: 'light',
 };
 
@@ -193,7 +223,6 @@ export const calculateStudyStreak = (activities = []) => {
     if (activeDates.has(dayStr)) {
       streak++;
     } else if (i === 0) {
-      // Allow active streak up to yesterday even if no session logged today yet
       continue;
     } else {
       break;
@@ -202,7 +231,7 @@ export const calculateStudyStreak = (activities = []) => {
   return streak;
 };
 
-export const seedDemoWorkspace = ({ force = false, customTasks = null, name = 'Sabari' } = {}) => {
+export const seedDemoWorkspace = ({ force = false, customTasks = null, name = 'Alex' } = {}) => {
   if (force || !localStorage.getItem('tasks')) {
     localStorage.setItem('tasks', JSON.stringify(customTasks || INITIAL_TASKS));
   }

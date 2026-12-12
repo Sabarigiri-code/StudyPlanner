@@ -6,7 +6,7 @@ import { SUBJECTS, getSubjectMeta, calculateStudyStreak, offsetDate } from '../d
 const Activities = ({ activities = [], setActivities, showToast, onEarnXp }) => {
   const [filterSubject, setFilterSubject] = useState('All');
   const [form, setForm] = useState({
-    subject: 'Maths',
+    subject: 'Work',
     minutes: 45,
     type: 'Focus Sprint',
     note: '',
@@ -70,7 +70,7 @@ const Activities = ({ activities = [], setActivities, showToast, onEarnXp }) => 
       subject: form.subject,
       minutes: mins,
       type: form.type,
-      note: form.note.trim() || `${form.subject} study block`,
+      note: form.note.trim() || `${form.subject} focus block`,
     };
     setActivities((prev) => [entry, ...prev]);
     onEarnXp && onEarnXp(Math.max(10, Math.round(mins / 2)));
@@ -87,7 +87,7 @@ const Activities = ({ activities = [], setActivities, showToast, onEarnXp }) => 
       <header>
         <h1 className="text-3xl font-black text-slate-900 tracking-tight mb-1">Activities Ledger</h1>
         <p className="text-sm text-slate-500 font-medium">
-          Track study hours across courses, monitor streaks, and log manual or timed sprints.
+          Track focus hours across daily categories, monitor streaks, and log manual or timed sprints.
         </p>
       </header>
 
@@ -96,14 +96,14 @@ const Activities = ({ activities = [], setActivities, showToast, onEarnXp }) => 
         <StatCard icon={<Clock className="text-indigo-600" size={20} />} label="Total Focus Time" value={`${(totalMinutes / 60).toFixed(1)} hrs`} />
         <StatCard icon={<Flame className="text-amber-500" size={20} />} label="Active Streak" value={`${streak} day${streak === 1 ? '' : 's'}`} />
         <StatCard icon={<Activity className="text-emerald-600" size={20} />} label="Sessions Logged" value={activities.length} />
-        <StatCard icon={<Award className="text-violet-600" size={20} />} label="Top Subject" value={topSubject} />
+        <StatCard icon={<Award className="text-violet-600" size={20} />} label="Top Category" value={topSubject} />
       </div>
 
       {/* Charts */}
       <div className="grid lg:grid-cols-2 gap-6">
         <section className="card p-6 h-72 flex flex-col">
           <h3 className="text-xs font-black uppercase tracking-widest text-slate-500 mb-4">
-            Last 7 Days (Minutes Studied)
+            Last 7 Days (Minutes Focused)
           </h3>
           <div className="flex-1 min-h-0">
             <ResponsiveContainer width="100%" height="100%">
@@ -119,7 +119,7 @@ const Activities = ({ activities = [], setActivities, showToast, onEarnXp }) => 
 
         <section className="card p-6 h-72 flex flex-col">
           <h3 className="text-xs font-black uppercase tracking-widest text-slate-500 mb-4">
-            Minutes by Subject
+            Minutes by Category
           </h3>
           <div className="flex-1 min-h-0">
             <ResponsiveContainer width="100%" height="100%">
@@ -141,7 +141,7 @@ const Activities = ({ activities = [], setActivities, showToast, onEarnXp }) => 
       {/* Log Session Form */}
       <form onSubmit={handleLog} className="card p-5 grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
         <div>
-          <label className="text-[10px] font-black uppercase text-slate-400 block mb-1">Subject</label>
+          <label className="text-[10px] font-black uppercase text-slate-400 block mb-1">Category</label>
           <select
             className="input-dark text-sm"
             value={form.subject}

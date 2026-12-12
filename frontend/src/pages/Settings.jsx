@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import {
-  User, Bell, Clock, Sun, Moon, RefreshCw, Trash2,
+  User, Bell, BellRing, Clock, Sun, Moon, RefreshCw, Trash2,
   AlertTriangle, CheckCircle2, Volume2, VolumeX, Sliders, Database
 } from 'lucide-react';
 
-const Settings = ({ settings, onUpdateSettings, onResetAll, onLoadDemoData }) => {
+const Settings = ({
+  settings, onUpdateSettings, onResetAll, onLoadDemoData,
+  notifPermission, onEnableNotifications, onTestAlarm
+}) => {
   const [showReset, setShowReset] = useState(false);
 
   const update = (patch) => {
@@ -126,6 +129,85 @@ const Settings = ({ settings, onUpdateSettings, onResetAll, onLoadDemoData }) =>
         </div>
       </section>
 
+      {/* Incomplete Task Alarms & OS Notifications */}
+      <section className="card p-6 sm:p-8 flex flex-col gap-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-rose-50 text-rose-600">
+              <BellRing size={20} />
+            </div>
+            <div>
+              <h2 className="text-base font-black text-slate-900">Incomplete Task Alarms &amp; Notifications</h2>
+              <p className="text-xs text-slate-500 font-medium">
+                Automatically rings an alarm and sends notifications whenever a task passes its due time without completion.
+              </p>
+            </div>
+          </div>
+          {onTestAlarm && (
+            <button type="button" onClick={onTestAlarm} className="btn-ghost text-xs font-bold inline-flex items-center gap-1.5">
+              <Volume2 size={14} className="text-rose-600" /> Test Alarm Sound
+            </button>
+          )}
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-4">
+          <button
+            type="button"
+            onClick={() => update({ alarmSound: settings.alarmSound === false })}
+            className={`p-4 rounded-2xl border text-left flex items-center justify-between gap-3 transition-colors ${
+              settings.alarmSound !== false ? 'bg-indigo-50/60 border-indigo-200' : 'bg-slate-50 border-slate-200'
+            }`}
+          >
+            <div>
+              <p className="text-sm font-bold text-slate-900">Alarm Sound</p>
+              <p className="text-xs text-slate-500">{settings.alarmSound !== false ? 'Repeating chime ON' : 'Muted'}</p>
+            </div>
+            <div className={`w-11 h-6 rounded-full p-0.5 flex items-center ${settings.alarmSound !== false ? 'bg-indigo-600 justify-end' : 'bg-slate-300 justify-start'}`}>
+              <div className="bg-white w-5 h-5 rounded-full shadow-sm" />
+            </div>
+          </button>
+
+          <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold text-slate-900">OS Notifications</p>
+              <p className="text-xs text-slate-500">
+                {notifPermission === 'granted'
+                  ? 'Allowed in browser'
+                  : notifPermission === 'denied'
+                  ? 'Blocked in browser'
+                  : 'Click to allow desktop/mobile alerts'}
+              </p>
+            </div>
+            {notifPermission !== 'granted' && notifPermission !== 'unsupported' && onEnableNotifications && (
+              <button type="button" onClick={onEnableNotifications} className="btn-primary px-3 py-1.5 text-xs">
+                Enable
+              </button>
+            )}
+          </div>
+
+          <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={Boolean(settings.dailyCheckInEnabled)}
+                onChange={(e) => update({ dailyCheckInEnabled: e.target.checked })}
+                className="w-4 h-4 accent-indigo-600"
+              />
+              <div>
+                <p className="text-sm font-bold text-slate-900">Daily Check-In</p>
+                <p className="text-xs text-slate-500">Alarm if tasks undone by:</p>
+              </div>
+            </label>
+            <input
+              type="time"
+              value={settings.dailyCheckInTime || '20:00'}
+              onChange={(e) => update({ dailyCheckInTime: e.target.value })}
+              className="input-dark w-auto text-xs py-1.5 px-2"
+            />
+          </div>
+        </div>
+      </section>
+
       {/* Workspace Data Management */}
       <section className="card p-6 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -133,9 +215,9 @@ const Settings = ({ settings, onUpdateSettings, onResetAll, onLoadDemoData }) =>
             <Database size={22} />
           </div>
           <div>
-            <h3 className="text-base font-bold text-slate-900">Restore Realistic Sample Semester</h3>
+            <h3 className="text-base font-bold text-slate-900">Restore Sample Workspace Data</h3>
             <p className="text-xs text-slate-500 font-medium">
-              Populates sample tasks, upcoming exams, weekly timetable, and activity logs.
+              Populates sample daily tasks, schedule items, exams, and activity logs.
             </p>
           </div>
         </div>
